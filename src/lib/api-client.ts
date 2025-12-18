@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8000/api/v1";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
 export async function runAgent(query: string) {
   try {
@@ -16,7 +16,7 @@ export async function runAgent(query: string) {
     return res.json();
   } catch (err: any) {
     if (err.name === 'TypeError' && err.message === 'Failed to fetch') {
-      throw new Error("Cannot connect to Research Backend. Ensure it's running on http://localhost:8000");
+      throw new Error(`Cannot connect to Research Backend. Ensure it's running at ${API_BASE}`);
     }
     throw err;
   }
