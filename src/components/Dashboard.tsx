@@ -21,18 +21,8 @@ export default function Dashboard() {
     logEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [logs]);
 
-  const [hasReachedLimit, setHasReachedLimit] = useState(false);
-
-  useEffect(() => {
-    // Check if user already generated a report in this browser
-    const storedLimit = localStorage.getItem("aeis_research_limit");
-    if (storedLimit === "true") {
-      setHasReachedLimit(true);
-    }
-  }, []);
-
   async function handleRun() {
-    if (!query.trim() || hasReachedLimit) return;
+    if (!query.trim()) return;
 
     setIsLoading(true);
     setReport(null);
@@ -43,9 +33,6 @@ export default function Dashboard() {
       const res = await runAgent(query);
       if (res.final_report) {
         setReport(res.final_report);
-        // Set limit once report is successful
-        localStorage.setItem("aeis_research_limit", "true");
-        setHasReachedLimit(true);
       } else {
         setError("Research completed but no report was generated.");
       }
@@ -86,8 +73,8 @@ export default function Dashboard() {
 
           <button
             onClick={handleRun}
-            disabled={isLoading || !query.trim() || hasReachedLimit}
-            className={`group relative overflow-hidden rounded-xl py-4 text-sm font-bold uppercase tracking-widest transition-all ${isLoading || hasReachedLimit
+            disabled={isLoading || !query.trim()}
+            className={`group relative overflow-hidden rounded-xl py-4 text-sm font-bold uppercase tracking-widest transition-all ${isLoading
               ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
               : "bg-gradient-to-r from-purple-600 to-blue-600 hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] text-white"
               }`}
@@ -97,13 +84,6 @@ export default function Dashboard() {
                 <>
                   <div className="h-4 w-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                   Researching...
-                </>
-              ) : hasReachedLimit ? (
-                <>
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                  Limit Reached
                 </>
               ) : (
                 <>
@@ -115,12 +95,6 @@ export default function Dashboard() {
               )}
             </span>
           </button>
-
-          {hasReachedLimit && (
-            <p className="text-[10px] text-amber-500/70 text-center uppercase tracking-tighter">
-              Free Tier: 1 Report per session to protect API usage.
-            </p>
-          )}
 
           <div className="flex-1 flex flex-col min-h-0">
             <div className="flex items-center justify-between mb-2">
